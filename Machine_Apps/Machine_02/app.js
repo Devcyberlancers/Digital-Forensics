@@ -10,11 +10,11 @@ const QUESTIONS = [
     "difficulty": "easy",
     "points": 5,
     "title": "Evidence Integrity Verification",
-    "text": "Hash Evidence/acquisition.json with SHA-256.\nCompare the full digest with Hashes/SHA256SUMS.txt.\nUse the first 16 hexadecimal characters.",
+    "text": "Hash Evidence/Disk/phishing_ws108.vhd with SHA-256.\nCompare the full digest with Hashes/SHA256SUMS.txt.\nUse the first 16 hexadecimal characters. Do not hash the ZIP.",
     "format": "<first_16_sha256_characters>",
     "tool": "PowerShell Get-FileHash or sha256sum",
     "hint": "Use the named evidence record and the answer format above.",
-    "answerHash": "7b248a0a625009f8b2a706d368939ed1639136d9b6b927f1d5c8beebd442084d",
+    "answerHash": "24c558c236f66d7b569fa9fc31867b2f847c80be9c1373f2fd56a9d21777b509",
     "flag": false
   },
   {
