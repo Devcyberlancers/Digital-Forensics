@@ -6,8 +6,15 @@
     const slot = document.getElementById("walkthroughViewer");
     const message = document.getElementById("walkthroughMessage");
     const closeButton = document.getElementById("walkthroughRelock");
+    const passwordInput = document.createElement("input");
+    const expectedPasswordHash = "5097dcc28b4c1084fa5e26b5162f4917bad1ebfc2caec7cdac8fd57b4b46b31b";
     let reader;
     let opening;
+
+    async function sha256(value) {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+        return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    }
 
     function close() {
         opening?.abort();
@@ -22,14 +29,32 @@
         intro.hidden = false;
         intro.style.display = "block";
         button.disabled = false;
+        passwordInput.value = "";
         message.textContent = "";
     }
 
     async function open() {
         if (opening || reader) return;
+        if (!passwordInput.value) {
+            message.textContent = "Enter the walkthrough password.";
+            passwordInput.focus();
+            return;
+        }
+        if (!crypto?.subtle || !expectedPasswordHash) {
+            message.textContent = "Password verification is unavailable. Refresh the page in a current browser.";
+            return;
+        }
+        button.disabled = true;
+        message.textContent = "Checking password…";
+        if (await sha256(passwordInput.value) !== expectedPasswordHash) {
+            button.disabled = false;
+            passwordInput.value = "";
+            passwordInput.focus();
+            message.textContent = "Incorrect password. Passwords are case-sensitive.";
+            return;
+        }
         const request = new AbortController();
         opening = request;
-        button.disabled = true;
         message.textContent = "Opening walkthrough…";
         try {
             const response = await fetch("walkthrough.pdf", {signal: request.signal});
@@ -60,8 +85,29 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+        const label = document.createElement("label");
+        const row = document.createElement("div");
+        label.className = "case-password-label";
+        label.htmlFor = "walkthroughPassword";
+        label.textContent = "Walkthrough password";
+        passwordInput.id = "walkthroughPassword";
+        passwordInput.type = "password";
+        passwordInput.autocomplete = "current-password";
+        passwordInput.spellcheck = false;
+        passwordInput.placeholder = "Enter machine password";
+        row.className = "case-password-row";
+        intro.insertBefore(label, button);
+        intro.insertBefore(row, button);
+        row.append(passwordInput, button);
+        button.textContent = "Unlock PDF";
         close();
         button.addEventListener("click", open);
+        passwordInput.addEventListener("keydown", event => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                open();
+            }
+        });
         closeButton.addEventListener("click", close);
         const reset = window.resetMachine;
         window.resetMachine = function (...args) {
